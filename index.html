@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Village Market: метрики</title>
+<meta name="description" content="Метрики игры Village Market для команды">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#1a1410);--card:light-dark(#fff,#221a15);--ink:light-dark(#2a1a10,#f7ece2);--mute:light-dark(#75624f,#b9a695);
+ --line:light-dark(#ecdfd1,#3b2e25);--grid:light-dark(#f0e7dc,#33281f);--soft:light-dark(#fdf4ea,#2a201a);
+ --top:light-dark(#f8a13c,#c25a10);--ray:light-dark(#fbb258,#cc661a);--topink:light-dark(#2a1608,#fff3e4);
+ --a:light-dark(#16805a,#2fa374);--b:light-dark(#e07a12,#d9741a);--focus:light-dark(#0b5cad,#8cc4ff)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+header{background:var(--top);color:var(--topink);background-image:repeating-conic-gradient(from 4deg at 12% 130%,var(--ray) 0 7deg,transparent 7deg 14deg)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:18px 22px;padding-block:26px}
+header img{width:92px;height:92px;border-radius:22px;display:block;box-shadow:0 0 0 4px light-dark(#fff,#f7ece2)}
+h1{font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0;font-weight:500}
+.who{flex:1 1 300px}
+.seg{display:flex;background:light-dark(#fff,#2a160a);border-radius:14px;padding:4px;gap:2px}
+.seg button{font:inherit;font-weight:500;border:0;background:none;color:light-dark(#2a1608,#f7ece2);padding:0 16px;min-height:44px;border-radius:11px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:light-dark(#2a1608,#f8a13c);color:light-dark(#fff,#2a1608)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.note{background:var(--soft);border-bottom:1px solid var(--line)}
+.note p{margin:0;padding-block:12px}
+main section{margin-top:40px}
+h2{font-weight:700;font-size:24px;line-height:1.2;margin:0 0 14px}
+.grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;grid-template-columns:repeat(5,minmax(0,1fr))}
+.grid.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.m{background:var(--card);padding:18px 18px 16px}
+.m h3{margin:0;font-size:15px;font-weight:500;color:var(--mute);line-height:1.3}
+.m b{display:block;font-weight:700;font-size:clamp(26px,3.1vw,36px);line-height:1.15;margin:6px 0 4px;white-space:nowrap}
+.m span{font-size:14px;color:var(--mute);display:block;line-height:1.35}
+.charts{display:grid;gap:34px 28px;grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0}figure.wide{grid-column:1/-1}
+figcaption{font-weight:700;font-size:18px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin-bottom:8px}
+.key{display:flex;gap:14px;font-size:14px;font-weight:400;color:var(--mute)}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.plot{position:relative}svg{display:block;width:100%;overflow:visible}
+svg text{font:13px Rubik,"Segoe UI",sans-serif;fill:var(--mute)}svg text.v{fill:var(--ink);font-weight:700;font-size:14px}
+.hit{fill:transparent;outline:none;cursor:default}.hit:hover,.hit:focus{fill:light-dark(rgba(42,26,16,.06),rgba(255,240,225,.08))}
+.tip{position:absolute;pointer-events:none;background:light-dark(#2a1a10,#f7ece2);color:light-dark(#fff,#2a1a10);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.45;white-space:nowrap;opacity:0;top:0;left:0;z-index:2}
+.tip.on{opacity:1}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:11px 16px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+thead th{border-top:0;font-weight:500;color:var(--mute);background:var(--soft)}
+th:first-child,td:first-child{text-align:left}tbody th{font-weight:500}
+td.wait{color:var(--mute)}td small{color:var(--mute);font-size:13px;margin-left:6px}
+.under{margin:10px 0 0;color:var(--mute);font-size:15px;max-width:70ch}
+details{border-top:1px solid var(--line);margin-top:30px}details+details{margin-top:0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;font-size:18px;padding:14px 0;min-height:48px}
+details>div{padding-bottom:22px}
+dl{margin:0;display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:8px 24px}dt{font-weight:700}dd{margin:0}
+footer{margin:34px 0 46px;color:var(--mute);font-size:14px}
+.err{padding:40px 0;font-size:18px}
+@media(max-width:1000px){.grid.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.six{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.wrap{padding-inline:16px}header .wrap{padding-block:18px;gap:14px 16px}header img{width:68px;height:68px;border-radius:17px}.who{flex:1 1 180px}.seg{width:100%}.seg button{flex:1;padding:0 8px}
+ .m{padding:14px}main section{margin-top:32px}dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:12px}th,td{padding:10px 12px}td small{display:block;margin:0}}
+@media print{.seg{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <img src="icon.webp" alt="" width="92" height="92">
+ <div class="who"><h1>Village Market</h1><p id="through">Метрики игры</p></div>
+ <div class="seg" role="group" aria-label="Период" id="seg"><button type="button" data-p="7">7 дней</button><button type="button" data-p="30">30 дней</button><button type="button" data-p="0" aria-pressed="true">Всё время</button></div>
+</div></header>
+<div class="note" id="note" hidden><div class="wrap"><p></p></div></div>
+<main class="wrap" id="main">
+ <section aria-labelledby="h-game"><h2 id="h-game">Игра</h2><div class="grid" id="game"></div></section>
+ <section aria-labelledby="h-ua"><h2 id="h-ua">Закупка трафика (UA)</h2><div class="grid six" id="ua"></div></section>
+ <section class="charts" aria-label="Графики">
+  <figure><figcaption>Installs и DAU по дням<span class="key"><span><i style="background:var(--b)"></i>Installs</span><span><i style="background:var(--a)"></i>DAU</span></span></figcaption><div class="plot" id="c1"></div></figure>
+  <figure><figcaption>Revenue по дням<span class="key"><span><i style="background:var(--a)"></i>IAP</span><span><i style="background:var(--b)"></i>Ads</span></span></figcaption><div class="plot" id="c2"></div></figure>
+  <figure class="wide"><figcaption>Retention</figcaption><div class="plot" id="c3"></div></figure>
+ </section>
+ <section aria-labelledby="h-check"><h2 id="h-check">Сверка данных</h2><div class="scroll"><table id="check"></table></div><p class="under" id="checknote"></p></section>
+ <details><summary>Что значат метрики</summary><div><dl id="dict"></dl></div></details>
+ <details><summary>Таблица по дням</summary><div><div class="scroll"><table id="days"></table></div></div></details>
+ <footer id="foot"></footer>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,n=0)=>v.toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:n}), usd=v=>'$'+num(v,2), pct=v=>num(v*100)+'%';
+const ms=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)}, DAY=864e5;
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const long=s=>{const [y,m,d]=s.split('-').map(Number);return `${d} ${MON[m-1]} ${y}`}, short=s=>s.slice(8)+'.'+s.slice(5,7), human=s=>{const [,m,d]=s.split('-').map(Number);return `${d} ${MON[m-1]}`};
+const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
+const DICT=[['Revenue','Весь доход игры: покупки (IAP) и реклама (Ads), до комиссии магазина.'],['Installs','Сколько новых игроков впервые запустили игру.'],['DAU','Сколько человек играет за день. В плитке среднее за период.'],['Playtime','Сколько минут в день в среднем играет один игрок.'],['ARPDAU','Сколько денег приносит один активный игрок за день: Revenue / сумма DAU.'],['Retention D1, D7, D30','Доля игроков, которые открыли игру ровно через 1, 7 и 30 дней после первого запуска. Считаются только те, у кого этот день уже наступил.'],['Payer Conversion','Доля новых игроков, которые что-то купили.'],['Impressions per DAU','Сколько реклам в день в среднем смотрит один игрок.'],['Spend','Сколько потратили на закупку рекламы.'],['CPI','Сколько стоит одна установка: Spend / установки с рекламы.'],['IPM','Сколько установок дала тысяча показов ролика.'],['LTV','Сколько денег приносит один игрок. Считаем за первые 30 дней. Закупка выгодна, когда LTV больше CPI.'],['ROAS D7, D30','Какая часть потраченного вернулась за 7 и за 30 дней. 100% значит, что реклама окупилась.']];
+
+function stats(D,from){
+ const end=ms(D.through), days=D.days.filter(x=>ms(x.d)>=from), S=k=>sum(days,x=>x[k]);
+ const ret=n=>{const c=days.filter(x=>ms(x.d)+n*DAY<=end);return {n:sum(c,x=>x.installs),r:sum(c,x=>(x.ret||{})[n])}};
+ const ua=(D.ua||[]).filter(x=>ms(x.d)>=from), U=(k,g=0)=>sum(ua.filter(x=>ms(x.d)+g*DAY<=end),x=>x[k]);
+ return {days,ret,installs:S('installs'),dau:S('dau'),n:days.length,minutes:S('minutes'),impr:S('impressions'),ads:S('ads'),iap:S('iap'),rev:S('ads')+S('iap'),payers:S('payers'),
+  ua:{spend:U('spend'),inst:U('installs'),impr:U('impressions'),s7:U('spend',7),r7:U('rev7',7),s30:U('spend',30),r30:U('rev30',30),i30:U('installs',30)}};
+}
+const tile=([t,v,s])=>`<div class="m"><h3>${esc(t)}</h3><b>${esc(v)}</b><span>${esc(s)}</span></div>`;
+const div=(a,b,f)=>b?f(a/b):'—';
+function tiles(s){
+ const R=n=>{const x=s.ret(n);return [`Retention D${n}`,x.n?pct(x.r/x.n):'—',x.n?`${x.r} из ${x.n}`:'ещё рано']};
+ $('#game').innerHTML=[['Revenue',usd(s.rev),`IAP ${usd(s.iap)}, Ads ${usd(s.ads)}`],['Installs',num(s.installs),'новых игроков'],['DAU',div(s.dau,s.n,v=>num(v,1)),'в среднем за день'],['Playtime',s.dau?num(s.minutes/s.dau,1)+' мин':'—','в день на игрока'],['ARPDAU',div(s.rev,s.dau,usd),'в день на игрока'],
+  R(1),R(7),R(30),['Payer Conversion',div(s.payers,s.installs,pct),`${s.payers} из ${s.installs}`],['Impressions per DAU',div(s.impr,s.dau,v=>num(v,2)),`показов всего: ${num(s.impr)}`]].map(tile).join('');
+ const u=s.ua, no=!u.spend, w=(d,t)=>no?'нет данных':d?t:'ещё рано';
+ $('#ua').innerHTML=[['Spend',no?'—':usd(u.spend),w(1,'за период')],['CPI',div(u.spend,u.inst,usd),w(u.inst,`установок: ${num(u.inst)}`)],['IPM',div(u.inst*1000,u.impr,v=>num(v,1)),w(u.impr,'на 1000 показов')],['LTV',div(u.r30,u.i30,usd),w(u.i30,'за первые 30 дней')],['ROAS D7',div(u.r7,u.s7,pct),w(u.s7,'вернулось за 7 дней')],['ROAS D30',div(u.r30,u.s30,pct),w(u.s30,'вернулось за 30 дней')]].map(tile).join('');
+}
+// верх оси и число делений, чтобы деления были круглыми
+const nice=(m,whole)=>{if(m<=0)return [1,1];const p=10**Math.floor(Math.log10(m)+1e-9);for(const [k,n] of [[1,5],[2,4],[3,3],[4,4],[5,5],[6,3],[8,4],[10,5]])if(m<=k*p*(1+1e-9))return [k*p,whole?Math.min(n,k*p):n]};
+const bar=(x,y,w,h,f,r=4)=>{r=Math.min(r,w/2,h);return h>0?`<path d="M${x},${y+h}V${y+r}q0,${-r} ${r},${-r}h${w-2*r}q${r},0 ${r},${r}V${y+h}z" fill="${f}"/>`:''};
+// cols: [{label,tip,stack|group:[[значение,цвет]],cap}]
+function chart(el,cols,{stack=false,fmt=v=>num(v),H=230,maxW=24,minLab=46,whole=false,name}){
+ const W=el.clientWidth, top=22, bot=26, [max,n]=nice(Math.max(...cols.map(c=>stack?sum(c.v,x=>x[0]):Math.max(...c.v.map(x=>x[0]))),0),whole);
+ const lab=[...Array(n+1)].map((_,i)=>fmt(max*i/n,max)), L=Math.max(...lab.map(t=>t.length))*7.4+10, pw=W-L, ph=H-top-bot, Y=v=>top+ph*(1-v/max), step=pw/cols.length;
+ let g=lab.map((t,i)=>`<line x1="${L}" x2="${W}" y1="${Y(max*i/n)}" y2="${Y(max*i/n)}" stroke="var(--grid)"/><text x="${L-8}" y="${Y(max*i/n)+4}" text-anchor="end">${t}</text>`).join('');
+ const every=Math.ceil(minLab/step);
+ cols.forEach((c,i)=>{const cx=L+step*(i+.5);
+  if(stack){const w=Math.min(maxW,step*.62);let y=0;const on=c.v.filter(x=>x[0]>0);on.forEach(([v,f],k)=>{const gap=k?2:0,h=Math.max(ph*v/max-gap,2),yy=Y(y)-gap-h;g+=k===on.length-1?bar(cx-w/2,yy,w,h,f):`<rect x="${cx-w/2}" y="${yy}" width="${w}" height="${h}" fill="${f}"/>`;y+=v})}
+  else{const k=c.v.length,w=Math.min(maxW,(step*.72-2*(k-1))/k),x0=cx-(w*k+2*(k-1))/2;c.v.forEach(([v,f],j)=>g+=bar(x0+j*(w+2),Y(v),w,ph*v/max,f))}
+  if(c.cap)g+=`<text class="v" x="${cx}" y="${Y(stack?sum(c.v,x=>x[0]):Math.max(...c.v.map(x=>x[0])))-7}" text-anchor="middle">${esc(c.cap)}</text>`;
+  if((cols.length-1-i)%every===0)g+=`<text x="${cx}" y="${H-6}" text-anchor="middle">${esc(c.label)}</text>`;
+  g+=`<rect class="hit" tabindex="0" data-i="${i}" x="${L+step*i}" y="${top-8}" width="${step}" height="${ph+8}" rx="6" aria-label="${esc(c.tip.join(', '))}"/>`});
+ el.innerHTML=`<svg role="group" aria-label="${esc(name)}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" aria-hidden="true"></div>`;
+ const tip=el.lastElementChild, show=e=>{const t=e.target.closest('.hit');if(!t)return hide();const c=cols[+t.dataset.i];tip.innerHTML=c.tip.map((x,i)=>i?esc(x):`<b>${esc(x)}</b>`).join('<br>');tip.classList.add('on');
+  const x=L+step*(+t.dataset.i+.5), w=tip.offsetWidth;tip.style.transform=`translate(${Math.max(0,Math.min(W-w,x-w/2))}px,${-tip.offsetHeight+top-4}px)`}, hide=()=>tip.classList.remove('on');
+ el.onpointermove=el.onpointerdown=show;el.onpointerleave=hide;el.onfocusin=show;el.onfocusout=hide;
+}
+function charts(D,s){
+ chart($('#c1'),s.days.map(x=>({label:short(x.d),v:[[x.installs,'var(--b)'],[x.dau,'var(--a)']],tip:[human(x.d),`Installs: ${x.installs}`,`DAU: ${x.dau}`]})),{whole:true,name:'Installs и DAU по дням'});
+ const best=Math.max(...s.days.map(x=>x.iap+x.ads));
+ chart($('#c2'),s.days.map(x=>({label:short(x.d),v:[[x.iap,'var(--a)'],[x.ads,'var(--b)']],cap:best>0&&x.iap+x.ads===best?usd(best):'',tip:[human(x.d),`IAP: ${usd(x.iap)}`,`Ads: ${usd(x.ads)}`]})),{stack:true,fmt:(v,m)=>'$'+num(v,m<5?2:0),name:'Revenue по дням'});
+ chart($('#c3'),[1,2,3,4,5,6,7,14,30].map(n=>{const x=s.ret(n),v=x.n?x.r/x.n:0;return {label:'D'+n,v:[[v,'var(--a)']],cap:x.n?pct(v):'—',tip:['D'+n,x.n?`Вернулись ${x.r} из ${x.n}`:'Этот день ещё не наступил']}}),{fmt:v=>num(v*100,v*100%1>.001&&v*100%1<.999?1:0)+'%',H:200,minLab:28,name:'Retention по дням после первого запуска'});
+}
+function tables(D,s){
+ const all=stats(D,0), r1=all.ret(1), val={Installs:num(all.installs),DAU:num(all.dau/all.n,1),'Retention D1':r1.n?pct(r1.r/r1.n):'—',Playtime:num(all.minutes/all.dau,1)+' мин','IAP Revenue':usd(all.iap),'Ad Revenue':usd(all.ads),'Ad Impressions':num(all.impr)};
+ const C=D.check;$('#check').innerHTML=`<thead><tr><th scope="col">Метрика</th>${C.columns.map(c=>`<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${C.rows.map(([m,src,...o])=>`<tr><th scope="row">${esc(m)}</th><td>${esc(val[m]??'—')}<small>${esc(src)}</small></td>${o.map(v=>v===null?'<td class="wait">ждём доступ</td>':`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('#checknote').textContent=C.note;
+ $('#days').innerHTML=`<thead><tr>${['День','Installs','DAU','Playtime, мин','IAP','Ads','Impressions'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${[...s.days].reverse().map(x=>`<tr><th scope="row">${short(x.d)}</th><td>${x.installs}</td><td>${x.dau}</td><td>${x.dau?num(x.minutes/x.dau,1):'—'}</td><td>${x.iap?usd(x.iap):'—'}</td><td>${x.impressions?usd(x.ads):'—'}</td><td>${x.impressions||'—'}</td></tr>`).join('')}</tbody>`;
+}
+let P=0, DATA=null;
+function draw(){const s=stats(DATA,P?ms(DATA.through)-(P-1)*DAY:0);tiles(s);charts(DATA,s);tables(DATA,s);window.__s=s}
+$('#dict').innerHTML=DICT.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(!b||!DATA)return;P=+b.dataset.p;for(const x of $('#seg').children)x.setAttribute('aria-pressed',x===b);draw()};
+fetch('data.json?'+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(D=>{
+ DATA=D;$('#through').textContent=`Метрики игры, данные по ${long(D.through)}`;
+ const notes=[];if(!D.check.done)notes.push('Предварительные данные: сверка с Adjust, AppLovin и AppMetrica ещё впереди.');if(sum(D.days,x=>x.installs)<100)notes.push('Игроков пока меньше ста, проценты неточные.');
+ if(notes.length){$('#note').hidden=false;$('#note p').textContent=notes.join(' ')}
+ $('#foot').textContent=`С выпуска игры ${long(D.days[0].d)}. Роботы и телефоны команды убраны. Обновлено ${long(D.updated)}.`;
+ draw();let w=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==w){w=innerWidth;draw()}});ro.observe(document.body);
+}).catch(e=>{console.error(e);$('#main').innerHTML='<p class="err">Не получилось загрузить данные. Обнови страницу.</p>'});
+}
+</script>
+</body>
+</html>
