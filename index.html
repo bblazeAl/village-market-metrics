@@ -55,7 +55,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:11px 16px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
 thead th{border-top:0;font-weight:500;color:var(--mute);background:var(--soft)}
 th:first-child,td:first-child{text-align:left}tbody th{font-weight:500}
-#buys :is(th,td):nth-child(2),#buys :is(th,td):nth-child(3){text-align:left}tfoot :is(th,td){font-weight:600;border-top:1px solid var(--line)}
+#buys :is(th,td):nth-child(2),#buys :is(th,td):nth-child(3),#buys :is(th,td):nth-child(4){text-align:left}.who{display:inline-block;min-width:2.4em;padding:1px 7px;margin-right:4px;border-radius:8px;font-weight:600;text-align:center;background:hsl(var(--h) 70% 88%);color:hsl(var(--h) 60% 25%)}tfoot :is(th,td){font-weight:600;border-top:1px solid var(--line)}
 td.wait{color:var(--mute)}td small{color:var(--mute);font-size:13px;margin-left:6px}
 .under{margin:10px 0 0;color:var(--mute);font-size:15px;max-width:70ch}
 details{border-top:1px solid var(--line);margin-top:30px}details+details{margin-top:0}details:last-of-type{border-bottom:1px solid var(--line)}
@@ -86,7 +86,7 @@ footer{margin:34px 0 46px;color:var(--mute);font-size:14px}
   <figure><figcaption>Revenue по дням<span class="key"><span><i style="background:var(--a)"></i>IAP</span><span><i style="background:var(--b)"></i>Ads</span></span></figcaption><div class="plot" id="c2"></div></figure>
   <figure class="wide"><figcaption>Retention</figcaption><div class="plot" id="c3"></div></figure>
  </section>
- <section aria-labelledby="h-buys"><h2 id="h-buys">Покупки (IAP)</h2><div class="scroll"><table id="buys"></table></div><p class="under">Каждая покупка: когда, из какой страны и что купили. Цена — из магазина, в долларах, до комиссии. Роботы и телефоны команды убраны.</p></section>
+ <section aria-labelledby="h-buys"><h2 id="h-buys">Покупки (IAP)</h2><div class="scroll"><table id="buys"></table></div><p class="under">Каждая покупка: когда, кто, из какой страны и что купили. Имён магазины не дают, поэтому покупатель — это телефон: одинаковый номер значит один и тот же человек. Цена — из магазина, в долларах, до комиссии. Роботы и телефоны команды убраны.</p></section>
  <section aria-labelledby="h-check"><h2 id="h-check">Сверка данных</h2><div class="scroll"><table id="check"></table></div><p class="under" id="checknote"></p></section>
  <details><summary>Что значат метрики</summary><div><dl id="dict"></dl></div></details>
  <details><summary>Таблица по дням</summary><div><div class="scroll"><table id="days"></table></div></div></details>
@@ -153,7 +153,8 @@ function tables(D,s){
 let P=0, DATA=null;
 function buys(D,from){
  const B=(D.purchases||[]).filter(x=>ms(x.d)>=from), reg=new Intl.DisplayNames(['ru'],{type:'region'}), land=c=>({US:'США',GB:'Великобритания',AE:'ОАЭ'})[c]||(()=>{try{return reg.of(c)}catch(e){return c}})();
- $('#buys').innerHTML=B.length?`<thead><tr>${['Дата','Страна','Что купили','Цена'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${[...B].reverse().map(x=>`<tr><th scope="row">${esc(human(x.d))}</th><td>${esc(land(x.c))}</td><td>${esc(x.item)}</td><td>${x.price?esc(usd(x.price)):'—'}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Всего</th><td>${B.length} ${B.length%10==1&&B.length%100!=11?'покупка':B.length%10>=2&&B.length%10<=4&&(B.length%100<10||B.length%100>=20)?'покупки':'покупок'}</td><td></td><td>${esc(usd(sum(B,x=>x.price)))}</td></tr></tfoot>`:'<tbody><tr><td>За этот период покупок нет</td></tr></tbody>';
+ const pl=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c, nb=new Set(B.map(x=>x.b)).size;
+ $('#buys').innerHTML=B.length?`<thead><tr>${['Дата','Покупатель','Страна','Что купили','Цена'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${[...B].reverse().map(x=>`<tr><th scope="row">${esc(human(x.d))}</th><td><b class="who" style="--h:${(x.b*137)%360}">№${x.b}</b> ${esc(x.phone||'')}</td><td>${esc(land(x.c))}</td><td>${esc(x.item)}</td><td>${x.price?esc(usd(x.price)):'—'}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Всего</th><td>${nb} ${pl(nb,'покупатель','покупателя','покупателей')}</td><td></td><td>${B.length} ${pl(B.length,'покупка','покупки','покупок')}</td><td>${esc(usd(sum(B,x=>x.price)))}</td></tr></tfoot>`:'<tbody><tr><td>За этот период покупок нет</td></tr></tbody>';
 }
 function draw(){const from=P?ms(DATA.through)-(P-1)*DAY:0,s=stats(DATA,from);tiles(s);charts(DATA,s);tables(DATA,s);buys(DATA,from);window.__s=s}
 $('#dict').innerHTML=DICT.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');

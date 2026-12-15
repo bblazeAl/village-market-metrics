@@ -366,19 +366,25 @@
    "d": "2026-12-06",
    "c": "US",
    "item": "300 самоцветов",
-   "price": 4.99
+   "price": 4.99,
+   "phone": "Samsung Galaxy S25 Ultra",
+   "b": 1
   },
   {
    "d": "2026-12-06",
    "c": "US",
    "item": "Особое предложение ×3",
-   "price": 1.99
+   "price": 1.99,
+   "phone": "Samsung Galaxy S25 Ultra",
+   "b": 1
   },
   {
    "d": "2026-12-06",
    "c": "US",
    "item": "300 пропусков рекламы",
-   "price": 9.99
+   "price": 9.99,
+   "phone": "Samsung Galaxy S25 Ultra",
+   "b": 1
   }
  ],
  "check": {
