@@ -102,11 +102,13 @@ const long=s=>{const [y,m,d]=s.split('-').map(Number);return `${d} ${MON[m-1]} $
 const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
 const DICT=[['Revenue','Весь доход игры: покупки (IAP) и реклама (Ads), до комиссии магазина.'],['Installs','Сколько новых игроков впервые запустили игру.'],['DAU','Сколько человек играет за день. В плитке среднее за период.'],['Playtime','Сколько минут в день в среднем играет один игрок.'],['ARPDAU','Сколько денег приносит один активный игрок за день: Revenue / сумма DAU.'],['Retention D1, D7, D30','Доля игроков, которые открыли игру ровно через 1, 7 и 30 дней после первого запуска. Считаются только те, у кого этот день уже наступил.'],['Payer Conversion','Доля новых игроков, которые что-то купили.'],['Impressions per DAU','Сколько реклам в день в среднем смотрит один игрок.'],['Spend','Сколько потратили на закупку рекламы.'],['CPI','Сколько стоит одна установка: Spend / установки с рекламы.'],['IPM','Сколько установок дала тысяча показов ролика.'],['LTV','Сколько денег приносит один игрок. Считаем за первые 30 дней. Закупка выгодна, когда LTV больше CPI.'],['ROAS D7, D30','Какая часть потраченного вернулась за 7 и за 30 дней. 100% значит, что реклама окупилась.']];
 
-function stats(D,from){
+function stats(D,from,p=0){
  const end=ms(D.through), days=D.days.filter(x=>ms(x.d)>=from), S=k=>sum(days,x=>x[k]);
+ // плательщики — каждый человек один раз за период; считаются при сборке для каждой кнопки периода
+ const payers=D.payers?D.payers[p]??0:S('payers');
  const ret=n=>{const c=days.filter(x=>ms(x.d)+n*DAY<=end);return {n:sum(c,x=>x.installs),r:sum(c,x=>(x.ret||{})[n])}};
  const ua=(D.ua||[]).filter(x=>ms(x.d)>=from), U=(k,g=0)=>sum(ua.filter(x=>ms(x.d)+g*DAY<=end),x=>x[k]);
- return {days,ret,installs:S('installs'),dau:S('dau'),n:days.length,minutes:S('minutes'),impr:S('impressions'),ads:S('ads'),iap:S('iap'),rev:S('ads')+S('iap'),payers:S('payers'),
+ return {days,ret,installs:S('installs'),dau:S('dau'),n:days.length,minutes:S('minutes'),impr:S('impressions'),ads:S('ads'),iap:S('iap'),rev:S('ads')+S('iap'),payers,
   ua:{spend:U('spend'),inst:U('installs'),impr:U('impressions'),s7:U('spend',7),r7:U('rev7',7),s30:U('spend',30),r30:U('rev30',30),i30:U('installs',30)}};
 }
 const tile=([t,v,s])=>`<div class="m"><h3>${esc(t)}</h3><b>${esc(v)}</b><span>${esc(s)}</span></div>`;
@@ -116,7 +118,7 @@ function tiles(s){
  $('#game').innerHTML=[['Revenue',usd(s.rev),`IAP ${usd(s.iap)}, Ads ${usd(s.ads)}`],['Installs',num(s.installs),'новых игроков'],['DAU',div(s.dau,s.n,v=>num(v,1)),'в среднем за день'],['Playtime',s.dau?num(s.minutes/s.dau,1)+' мин':'—','в день на игрока'],['ARPDAU',div(s.rev,s.dau,usd),'в день на игрока'],
   R(1),R(7),R(30),['Payer Conversion',div(s.payers,s.installs,pct),`${s.payers} из ${s.installs}`],['Impressions per DAU',div(s.impr,s.dau,v=>num(v,2)),`показов всего: ${num(s.impr)}`]].map(tile).join('');
  const u=s.ua, no=!u.spend, w=(d,t)=>no?'нет данных':d?t:'ещё рано';
- $('#ua').innerHTML=[['Spend',no?'—':usd(u.spend),w(1,'за период')],['CPI',div(u.spend,u.inst,usd),w(u.inst,`установок: ${num(u.inst)}`)],['IPM',div(u.inst*1000,u.impr,v=>num(v,1)),w(u.impr,'на 1000 показов')],['LTV',div(u.r30,u.i30,usd),w(u.i30,'за первые 30 дней')],['ROAS D7',div(u.r7,u.s7,pct),w(u.s7,'вернулось за 7 дней')],['ROAS D30',div(u.r30,u.s30,pct),w(u.s30,'вернулось за 30 дней')]].map(tile).join('');
+ $('#ua').innerHTML=[['Spend',no?'—':usd(u.spend),w(1,'за период')],['CPI',div(u.spend,u.inst,usd),w(u.inst,`установок: ${num(u.inst)}`)],['IPM',u.inst?div(u.inst*1000,u.impr,v=>num(v,1)):'—',w(u.inst&&u.impr,'на 1000 показов')],['LTV',div(u.r30,u.i30,usd),w(u.i30,'за первые 30 дней')],['ROAS D7',div(u.r7,u.s7,pct),w(u.s7,'вернулось за 7 дней')],['ROAS D30',div(u.r30,u.s30,pct),w(u.s30,'вернулось за 30 дней')]].map(tile).join('');
 }
 // верх оси и число делений, чтобы деления были круглыми
 const nice=(m,whole)=>{if(m<=0)return [1,1];const p=10**Math.floor(Math.log10(m)+1e-9);for(const [k,n] of [[1,5],[2,4],[3,3],[4,4],[5,5],[6,3],[8,4],[10,5]])if(m<=k*p*(1+1e-9))return [k*p,whole?Math.min(n,k*p):n]};
@@ -145,7 +147,7 @@ function charts(D,s){
  chart($('#c3'),[1,2,3,4,5,6,7,14,30].map(n=>{const x=s.ret(n),v=x.n?x.r/x.n:0;return {label:'D'+n,v:[[v,'var(--a)']],cap:x.n?pct(v):'—',tip:['D'+n,x.n?`Вернулись ${x.r} из ${x.n}`:'Этот день ещё не наступил']}}),{fmt:v=>num(v*100,v*100%1>.001&&v*100%1<.999?1:0)+'%',H:200,minLab:28,name:'Retention по дням после первого запуска'});
 }
 function tables(D,s){
- const all=stats(D,0), r1=all.ret(1), val={Installs:num(all.installs),DAU:num(all.dau/all.n,1),'Retention D1':r1.n?pct(r1.r/r1.n):'—',Playtime:num(all.minutes/all.dau,1)+' мин','IAP Revenue':usd(all.iap),'Ad Revenue':usd(all.ads),'Ad Impressions':num(all.impr)};
+ const all=stats(D,0,0), r1=all.ret(1), val={Installs:num(all.installs),DAU:num(all.dau/all.n,1),'Retention D1':r1.n?pct(r1.r/r1.n):'—',Playtime:num(all.minutes/all.dau,1)+' мин','IAP Revenue':usd(all.iap),'Ad Revenue':usd(all.ads),'Ad Impressions':num(all.impr)};
  const C=D.check;$('#check').innerHTML=`<thead><tr><th scope="col">Метрика</th>${C.columns.map(c=>`<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${C.rows.map(([m,src,...o])=>`<tr><th scope="row">${esc(m)}</th><td>${esc(val[m]??'—')}<small>${esc(src)}</small></td>${o.map(v=>v===null?'<td class="wait">ждём доступ</td>':`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
  $('#checknote').textContent=C.note;
  $('#days').innerHTML=`<thead><tr>${['День','Installs','DAU','Playtime, мин','IAP','Ads','Impressions'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${[...s.days].reverse().map(x=>`<tr><th scope="row">${short(x.d)}</th><td>${x.installs}</td><td>${x.dau}</td><td>${x.dau?num(x.minutes/x.dau,1):'—'}</td><td>${x.iap?usd(x.iap):'—'}</td><td>${x.impressions?usd(x.ads):'—'}</td><td>${x.impressions||'—'}</td></tr>`).join('')}</tbody>`;
@@ -156,14 +158,14 @@ function buys(D,from){
  const pl=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c, nb=new Set(B.map(x=>x.b)).size;
  $('#buys').innerHTML=B.length?`<thead><tr>${['Дата','Покупатель','Страна','Что купили','Цена'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${[...B].reverse().map(x=>`<tr><th scope="row">${esc(human(x.d))}</th><td><b class="who" style="--h:${(x.b*137)%360}">№${x.b}</b> ${esc(x.phone||'')}</td><td>${esc(land(x.c))}</td><td>${esc(x.item)}</td><td>${x.price?esc(usd(x.price)):'—'}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Всего</th><td>${nb} ${pl(nb,'покупатель','покупателя','покупателей')}</td><td></td><td>${B.length} ${pl(B.length,'покупка','покупки','покупок')}</td><td>${esc(usd(sum(B,x=>x.price)))}</td></tr></tfoot>`:'<tbody><tr><td>За этот период покупок нет</td></tr></tbody>';
 }
-function draw(){const from=P?ms(DATA.through)-(P-1)*DAY:0,s=stats(DATA,from);tiles(s);charts(DATA,s);tables(DATA,s);buys(DATA,from);window.__s=s}
+function draw(){const from=P?ms(DATA.through)-(P-1)*DAY:0,s=stats(DATA,from,P);tiles(s);charts(DATA,s);tables(DATA,s);buys(DATA,from);window.__s=s}
 $('#dict').innerHTML=DICT.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
 $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b||!DATA)return;P=+b.dataset.p;for(const x of $('#seg').children)x.setAttribute('aria-pressed',x===b);draw()};
 fetch('data.json?'+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(D=>{
- DATA=D;$('#through').textContent=`Метрики игры, данные по ${long(D.through)}`;
+ DATA=D;$('#through').textContent=`Метрики игры, данные по ${long(D.through)} (${D.tz||'UTC+7'})`;
  const notes=[];if(!D.check.done)notes.push('Предварительные данные: сверка с Adjust, AppLovin и AppMetrica ещё впереди.');if(sum(D.days,x=>x.installs)<100)notes.push('Игроков пока меньше ста, проценты неточные.');
  if(notes.length){$('#note').hidden=false;$('#note p').textContent=notes.join(' ')}
- $('#foot').textContent=`С выпуска игры ${long(D.days[0].d)}. Роботы и телефоны команды убраны. Обновлено ${long(D.updated)}.`;
+ $('#foot').textContent=`С выпуска игры ${long(D.days[0].d)}. Сутки считаются по времени ${D.tz||'UTC+7'}. Обновлено ${long(D.updated)}.`;
  draw();let w=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==w){w=innerWidth;draw()}});ro.observe(document.body);
 }).catch(e=>{console.error(e);$('#main').innerHTML='<p class="err">Не получилось загрузить данные. Обнови страницу.</p>'});
 }
