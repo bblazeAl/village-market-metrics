@@ -111,7 +111,8 @@ function stats(D,from,p=0){
  // закупка: spend, impressions, ni — сутки кабинета сети; installs, rev7, rev30 — когорты Adjust (UTC+7). Подробно — update_site.py
  const ua=(D.ua||[]).filter(x=>ms(x.d)>=from), U=(k,g=0)=>sum(ua.filter(x=>ms(x.d)+g*DAY<=end),x=>x[k]), NI=(g=0)=>U('ni',g)||U('installs',g);
  return {days,ret,installs:S('installs'),dau:S('dau'),n:days.length,minutes:S('minutes'),impr:S('impressions'),ads:S('ads'),iap:S('iap'),rev:S('ads')+S('iap'),payers,
-  ua:{spend:U('spend'),ni:NI(),impr:U('impressions'),s7:U('spend',7),n7:NI(7),r7:U('rev7',7),i7:U('installs',7),s30:U('spend',30),n30:NI(30),r30:U('rev30',30),i30:U('installs',30)}};
+  ua:{spend:U('spend'),ni:NI(),impr:U('impressions'),s7:U('spend',7),n7:NI(7),r7:U('rev7',7),i7:U('installs',7),s30:U('spend',30),n30:NI(30),r30:U('rev30',30),i30:U('installs',30),
+   last:ua.filter(x=>x.spend>0).map(x=>x.d).sort().pop(),end:D.through}};
 }
 const tile=([t,v,s])=>`<div class="m"><h3>${esc(t)}</h3><b>${esc(v)}</b><span>${esc(s)}</span></div>`;
 const div=(a,b,f)=>b?f(a/b):'—';
@@ -119,10 +120,11 @@ function tiles(s){
  const R=n=>{const x=s.ret(n);return [`Retention D${n}`,x.n?pct(x.r/x.n):'—',x.n?`${x.r} из ${x.n}`:'ещё рано']};
  $('#game').innerHTML=[['Revenue',usd(s.rev),`IAP ${usd(s.iap)}, Ads ${usd(s.ads)}`],['Installs',num(s.installs),'новых игроков'],['DAU',div(s.dau,s.n,v=>num(v,1)),'в среднем за день'],['Playtime',s.dau?num(s.minutes/s.dau,1)+' мин':'—','в день на игрока'],['ARPDAU',div(s.rev,s.dau,usd),'в день на игрока'],
   R(1),R(7),R(30),['Payer Conversion',div(s.payers,s.installs,pct),`${s.payers} из ${s.installs}`],['Impressions per DAU',div(s.impr,s.dau,v=>num(v,2)),`показов всего: ${num(s.impr)}`]].map(tile).join('');
- const u=s.ua, no=!u.spend, w=(d,t)=>no?'нет данных':d?t:'ещё рано';
+ // расход сети за вчера приходит днём: пока его нет, Spend/CPI/IPM — по последний день с расходом, и это видно в подписи
+ const u=s.ua, no=!u.spend, w=(d,t)=>no?'нет данных':d?t:'ещё рано', lag=u.last&&u.last<u.end?` · по ${u.last.slice(8)}.${u.last.slice(5,7)}`:'';
  // ROAS = доход на установку (Adjust) / CPI (сеть): так расходы и установки не нужно сводить по дням разных кабинетов
  const roas=(r,i,s,n)=>i&&s&&n?pct((r/i)/(s/n)):'—';
- $('#ua').innerHTML=[['Spend',no?'—':usd(u.spend),w(1,'за период')],['CPI',u.ni?usd(u.spend/u.ni):'—',w(u.ni,`установок: ${num(u.ni)}`)],['IPM',u.ni&&u.impr?num(u.ni*1000/u.impr,1):'—',w(u.ni&&u.impr,'на 1000 показов')],['LTV',div(u.r30,u.i30,usd),w(u.i30,'за первые 30 дней')],['ROAS D7',roas(u.r7,u.i7,u.s7,u.n7),w(u.i7&&u.s7,'вернулось за 7 дней')],['ROAS D30',roas(u.r30,u.i30,u.s30,u.n30),w(u.i30&&u.s30,'вернулось за 30 дней')]].map(tile).join('');
+ $('#ua').innerHTML=[['Spend',no?'—':usd(u.spend),w(1,'за период'+lag)],['CPI',!no&&u.ni?usd(u.spend/u.ni):'—',w(u.ni,`платных установок: ${num(u.ni)}${lag}`)],['IPM',!no&&u.ni&&u.impr?num(u.ni*1000/u.impr,1):'—',w(u.ni&&u.impr,'на 1000 показов'+lag)],['LTV',div(u.r30,u.i30,usd),w(u.i30,'за первые 30 дней')],['ROAS D7',roas(u.r7,u.i7,u.s7,u.n7),w(u.i7&&u.s7,'вернулось за 7 дней')],['ROAS D30',roas(u.r30,u.i30,u.s30,u.n30),w(u.i30&&u.s30,'вернулось за 30 дней')]].map(tile).join('');
 }
 // верх оси и число делений, чтобы деления были круглыми
 const nice=(m,whole)=>{if(m<=0)return [1,1];const p=10**Math.floor(Math.log10(m)+1e-9);for(const [k,n] of [[1,5],[2,4],[3,3],[4,4],[5,5],[6,3],[8,4],[10,5]])if(m<=k*p*(1+1e-9))return [k*p,whole?Math.min(n,k*p):n]};
